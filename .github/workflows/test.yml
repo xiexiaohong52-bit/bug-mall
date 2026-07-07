@@ -1,0 +1,79 @@
+name: Bug Mall 自动化测试
+
+# 触发条件：每次推送到main分支，或者发起Pull Request时自动运行
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  # 也支持手动点击运行，方便你调试
+  workflow_dispatch:
+
+jobs:
+  # ---------------- 任务1：接口自动化测试 ----------------
+  api-test:
+    name: 接口测试(Postman/Newman)
+    runs-on: ubuntu-latest
+    steps:
+      - name: 拉取代码
+        uses: actions/checkout@v4
+
+      - name: 安装 Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: 启动 Bug Mall 服务(后台运行)
+        run: |
+          node server.js &
+          sleep 2
+
+      - name: 安装 Newman(Postman命令行工具)
+        run: npm install -g newman
+
+      - name: 运行 Postman 集合
+        run: newman run BugMall.postman_collection.json --reporters cli,junit --reporter-junit-export newman-report.xml
+
+      - name: 上传接口测试报告
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: newman-report
+          path: newman-report.xml
+
+  # ---------------- 任务2：UI自动化测试 ----------------
+  ui-test:
+    name: UI测试(Playwright)
+    runs-on: ubuntu-latest
+    needs: api-test   # 接口测试跑完(不管过没过)再跑UI测试，避免同时抢占3000端口
+    if: always()
+    steps:
+      - name: 拉取代码
+        uses: actions/checkout@v4
+
+      - name: 安装 Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: 启动 Bug Mall 服务(后台运行)
+        run: |
+          node server.js &
+          sleep 2
+
+      - name: 安装 Playwright 依赖
+        working-directory: playwright-tests
+        run: |
+          npm install
+          npx playwright install --with-deps chromium
+
+      - name: 运行 Playwright 测试
+        working-directory: playwright-tests
+        run: npx playwright test
+
+      - name: 上传UI测试报告(不管成功失败都上传，方便排查)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: playwright-tests/playwright-report/
