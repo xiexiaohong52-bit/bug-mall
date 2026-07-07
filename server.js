@@ -258,16 +258,13 @@ const server = http.createServer(async (req, res) => {
 
     // 本应该在这里加一行判断：if (order.userId !== authUser.userId) return 403
     // 但代码里漏掉了，导致任何登录用户都能查到别人的订单
+    //【BUG-14 水平越权】
     if (order.userId !== null && order.userId !== authUser.userId) {
   logger.warn("PERMISSION", `拦截水平越权访问 操作用户=${authUser.username}(id=${authUser.userId}) 试图访问订单id=${order.id}(属于userId=${order.userId})`);
   return sendJSON(res, 403, { code: 1, message: "无权查看该订单" });
 }
 return sendJSON(res, 200, { code: 0, data: order });
-    if (order.userId !== null && order.userId !== authUser.userId) {
-      logger.warn("PERMISSION", `疑似水平越权访问 操作用户=${authUser.username}(id=${authUser.userId}) 访问了订单id=${order.id}(属于userId=${order.userId})`);
-    }
-    return sendJSON(res, 200, { code: 0, data: order });
-  }
+    
 
   // 【BUG-15 垂直越权】删除商品本应该只允许管理员操作，但代码只检查了"是否登录"，没检查"是不是管理员"
   m = pathname.match(/^\/api\/products\/(\d+)$/);
