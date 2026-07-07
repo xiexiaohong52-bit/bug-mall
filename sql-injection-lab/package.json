@@ -1,0 +1,12 @@
+{
+  "name": "sql-injection-lab",
+  "version": "1.0.0",
+  "description": "SQL注入测试练习靶场",
+  "main": "vulnerable-login.js",
+  "scripts": {
+    "start": "node vulnerable-login.js"
+  },
+  "dependencies": {
+    "mysql2": "^3.11.0"
+  }
+}

@@ -1,0 +1,29 @@
+* { box-sizing: border-box; font-family: Arial, "PingFang SC", sans-serif; }
+body { margin: 0; background: #f5f5f7; color: #222; }
+header { background: #1d1d1f; color: #fff; padding: 16px 24px; }
+header h1 { margin: 0 0 12px 0; font-size: 20px; }
+nav button {
+  background: #333; color: #fff; border: none; padding: 8px 16px;
+  margin-right: 8px; border-radius: 6px; cursor: pointer;
+}
+nav button:hover { background: #555; }
+main { padding: 24px; max-width: 1000px; margin: 0 auto; }
+.toolbar { margin-bottom: 16px; display: flex; gap: 8px; flex-wrap: wrap; }
+.toolbar input, .toolbar select { padding: 8px; border: 1px solid #ccc; border-radius: 6px; }
+button { padding: 8px 14px; border-radius: 6px; border: none; background: #0071e3; color: #fff; cursor: pointer; }
+button:hover { background: #0060c0; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 16px; }
+.card { background: #fff; border-radius: 10px; padding: 16px; box-shadow: 0 1px 4px rgba(0,0,0,0.1); cursor: pointer; }
+.card h3 { margin: 0 0 8px 0; font-size: 16px; }
+.card .price { color: #d0021b; font-weight: bold; }
+.card .stock { font-size: 12px; color: #888; }
+.card .stock.out { color: red; }
+table { width: 100%; border-collapse: collapse; background: #fff; }
+th, td { border: 1px solid #eee; padding: 10px; text-align: left; }
+.hint { color: #888; font-size: 13px; }
+#loginUsername, #loginPassword { padding: 8px; margin: 6px 0; width: 240px; }
+.modal { position: fixed; inset: 0; background: rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; }
+.modal-content { background: #fff; padding: 24px; border-radius: 10px; width: 400px; max-height: 80vh; overflow-y: auto; }
+.close { float: right; cursor: pointer; font-size: 20px; }
+#commentInput { width: 70%; padding: 6px; }
+.comment-item { border-bottom: 1px solid #eee; padding: 6px 0; }

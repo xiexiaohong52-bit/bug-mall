@@ -1,0 +1,560 @@
+{
+  "info": {
+    "name": "Bug Mall",
+    "description": "软件测试练习项目接口集合",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000"
+    },
+    {
+      "key": "token_testuser",
+      "value": ""
+    },
+    {
+      "key": "token_alice",
+      "value": ""
+    },
+    {
+      "key": "token_admin",
+      "value": ""
+    },
+    {
+      "key": "orderId_created",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "商品模块",
+      "item": [
+        {
+          "name": "获取商品列表",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/products"
+          }
+        },
+        {
+          "name": "搜索商品-iphone小写",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/products?search=iphone"
+          }
+        },
+        {
+          "name": "按价格升序排序",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/products?sort=price_asc"
+          }
+        },
+        {
+          "name": "获取商品详情-正常",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/products/1"
+          }
+        },
+        {
+          "name": "获取商品详情-不存在的id",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/products/9999"
+          }
+        }
+      ]
+    },
+    {
+      "name": "购物车模块",
+      "item": [
+        {
+          "name": "加入购物车-正常",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"productId\": 1,\n  \"qty\": 2\n}"
+            },
+            "url": "{{baseUrl}}/api/cart"
+          }
+        },
+        {
+          "name": "加入购物车-数量为负数(BUG)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"productId\": 1,\n  \"qty\": -3\n}"
+            },
+            "url": "{{baseUrl}}/api/cart"
+          }
+        },
+        {
+          "name": "加入购物车-数量为0",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"productId\": 1,\n  \"qty\": 0\n}"
+            },
+            "url": "{{baseUrl}}/api/cart"
+          }
+        },
+        {
+          "name": "加入购物车-无库存商品(BUG)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"productId\": 4,\n  \"qty\": 1\n}"
+            },
+            "url": "{{baseUrl}}/api/cart"
+          }
+        },
+        {
+          "name": "查看购物车",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/cart"
+          }
+        },
+        {
+          "name": "修改购物车数量-不存在的cartId(BUG)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"qty\": 5\n}"
+            },
+            "url": "{{baseUrl}}/api/cart/9999"
+          }
+        },
+        {
+          "name": "删除购物车项-不存在的cartId",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/cart/9999"
+          }
+        }
+      ]
+    },
+    {
+      "name": "登录模块",
+      "item": [
+        {
+          "name": "登录-正确账号密码",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"testuser\",\n  \"password\": \"123456\"\n}"
+            },
+            "url": "{{baseUrl}}/api/login"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('状态码为200', () => pm.response.to.have.status(200));",
+                  "const res = pm.response.json();",
+                  "if (res.data && res.data.token) {",
+                  "  pm.collectionVariables.set('token_testuser', res.data.token);",
+                  "  console.log('已保存 testuser 的 token 到集合变量');",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "登录-错误密码",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"testuser\",\n  \"password\": \"wrongpass\"\n}"
+            },
+            "url": "{{baseUrl}}/api/login"
+          }
+        },
+        {
+          "name": "登录-空用户名密码",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"\",\n  \"password\": \"\"\n}"
+            },
+            "url": "{{baseUrl}}/api/login"
+          }
+        },
+        {
+          "name": "登录-alice账号(为越权测试做准备)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"alice\",\n  \"password\": \"alice123\"\n}"
+            },
+            "url": "{{baseUrl}}/api/login"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('状态码为200', () => pm.response.to.have.status(200));",
+                  "const res = pm.response.json();",
+                  "if (res.data && res.data.token) {",
+                  "  pm.collectionVariables.set('token_alice', res.data.token);",
+                  "  console.log('已保存 alice 的 token 到集合变量 token_alice');",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "登录-admin账号(为越权测试做准备)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"admin\",\n  \"password\": \"admin123\"\n}"
+            },
+            "url": "{{baseUrl}}/api/login"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('状态码为200', () => pm.response.to.have.status(200));",
+                  "const res = pm.response.json();",
+                  "if (res.data && res.data.token) {",
+                  "  pm.collectionVariables.set('token_admin', res.data.token);",
+                  "  console.log('已保存 admin 的 token 到集合变量 token_admin');",
+                  "}"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "优惠券与结算模块",
+      "item": [
+        {
+          "name": "查询优惠券-存在",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/coupons/SAVE10"
+          }
+        },
+        {
+          "name": "查询优惠券-不存在",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/coupons/NOTEXIST"
+          }
+        },
+        {
+          "name": "结算下单-无优惠券",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            },
+            "url": "{{baseUrl}}/api/checkout"
+          }
+        },
+        {
+          "name": "结算下单-使用立减券(可能出现负数BUG)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"couponCode\": \"SAVE50\"\n}"
+            },
+            "url": "{{baseUrl}}/api/checkout"
+          }
+        },
+        {
+          "name": "结算下单-无效优惠券码(BUG-静默忽略)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"couponCode\": \"NOTEXIST\"\n}"
+            },
+            "url": "{{baseUrl}}/api/checkout"
+          }
+        },
+        {
+          "name": "查看历史订单",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/orders"
+          }
+        }
+      ]
+    },
+    {
+      "name": "评论模块(安全测试)",
+      "item": [
+        {
+          "name": "发表评论-正常文本",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"content\": \"这个商品不错\"\n}"
+            },
+            "url": "{{baseUrl}}/api/products/1/comments"
+          }
+        },
+        {
+          "name": "发表评论-XSS payload(BUG)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"content\": \"<img src=x onerror=alert(1)>\"\n}"
+            },
+            "url": "{{baseUrl}}/api/products/1/comments"
+          }
+        },
+        {
+          "name": "获取商品评论",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/products/1/comments"
+          }
+        }
+      ]
+    },
+    {
+      "name": "权限模块(越权测试 + Token复用演示)",
+      "item": [
+        {
+          "name": "步骤1-testuser下单(用token下单会记录userId)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_testuser}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            },
+            "url": "{{baseUrl}}/api/checkout"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// 注意：这一步依赖购物车里已有商品，建议先跑一遍'购物车模块'里的加购用例",
+                  "pm.test('状态码为200', () => pm.response.to.have.status(200));",
+                  "const res = pm.response.json();",
+                  "if (res.data && res.data.id) {",
+                  "  pm.collectionVariables.set('orderId_created', res.data.id);",
+                  "  console.log('本次下单生成的订单id已保存: ' + res.data.id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "步骤2-水平越权:alice查看testuser的订单(预期应失败,实际会成功=BUG-14)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_alice}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/orders/{{orderId_created}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// 预期：alice不应该能看到属于testuser的订单，接口应返回403",
+                  "// 这条用例目前会Fail，因为项目里存在水平越权漏洞(BUG-14)，实际返回200且能看到完整订单内容",
+                  "pm.test('alice访问他人订单应被拒绝(403)', () => {",
+                  "  pm.response.to.have.status(403);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "步骤3-垂直越权:alice(普通用户)尝试删除商品(预期应失败,实际会成功=BUG-15)",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_alice}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/products/10"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// 预期：普通用户不应该能删除商品，接口应返回403",
+                  "// 这条用例目前会Fail，因为项目里存在垂直越权漏洞(BUG-15)，实际返回200删除成功",
+                  "// 注意：这条用例会真的把id=10的商品(机械键盘)从内存里删掉，重启服务即可恢复",
+                  "pm.test('普通用户删除商品应被拒绝(403)', () => {",
+                  "  pm.response.to.have.status(403);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "对照组-admin账号删除商品(正确行为,应该成功)",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_admin}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/products/9"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('管理员删除商品应该成功(200)', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

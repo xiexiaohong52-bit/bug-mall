@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>Bug Mall - 测试练习商城</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>🛒 Bug Mall（测试练习专用商城）</h1>
+    <nav>
+      <button data-tab="products">商品列表</button>
+      <button data-tab="cart">购物车</button>
+      <button data-tab="login">登录</button>
+      <button data-tab="orders">我的订单</button>
+    </nav>
+  </header>
+
+  <main>
+    <section id="tab-products" class="tab">
+      <div class="toolbar">
+        <input id="searchInput" placeholder="搜索商品名称，如 iphone">
+        <select id="sortSelect">
+          <option value="">默认排序</option>
+          <option value="price_asc">价格从低到高</option>
+          <option value="price_desc">价格从高到低</option>
+          <option value="name">按名称排序</option>
+        </select>
+        <select id="categorySelect">
+          <option value="">全部分类</option>
+          <option value="手机">手机</option>
+          <option value="电脑">电脑</option>
+          <option value="配件">配件</option>
+          <option value="平板">平板</option>
+        </select>
+        <button id="searchBtn">搜索</button>
+      </div>
+      <div id="productList" class="grid"></div>
+    </section>
+
+    <section id="tab-cart" class="tab" style="display:none">
+      <h2>购物车</h2>
+      <table id="cartTable">
+        <thead><tr><th>商品</th><th>单价</th><th>数量</th><th>小计</th><th>操作</th></tr></thead>
+        <tbody></tbody>
+      </table>
+      <p>总计：¥<span id="cartTotal">0</span></p>
+      <div class="toolbar">
+        <input id="couponInput" placeholder="优惠券码，如 SAVE10 / SAVE50">
+        <button id="checkoutBtn">去结算</button>
+      </div>
+    </section>
+
+    <section id="tab-login" class="tab" style="display:none">
+      <h2>登录</h2>
+      <p class="hint">测试账号：testuser / 123456</p>
+      <input id="loginUsername" placeholder="用户名"><br>
+      <input id="loginPassword" type="password" placeholder="密码"><br>
+      <button id="loginBtn">登录</button>
+      <p id="loginResult"></p>
+    </section>
+
+    <section id="tab-orders" class="tab" style="display:none">
+      <h2>我的订单</h2>
+      <div id="orderList"></div>
+    </section>
+  </main>
+
+  <div id="productDetailModal" class="modal" style="display:none">
+    <div class="modal-content">
+      <span id="closeModal" class="close">&times;</span>
+      <div id="modalBody"></div>
+      <h3>商品评论</h3>
+      <div id="commentList"></div>
+      <input id="commentInput" placeholder="写下你的评论...">
+      <button id="commentBtn">发表评论</button>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
